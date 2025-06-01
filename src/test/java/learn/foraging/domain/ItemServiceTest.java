@@ -50,6 +50,41 @@ class ItemServiceTest {
     }
 
     @Test
+    void shouldNotSaveNullCategory() throws DataException {
+        Item item = new Item(0, "Test Item", null, new BigDecimal("9.00"));
+        Result<Item> result = service.add(item);
+        assertFalse(result.isSuccess());
+    }
+
+    @Test
+    void shouldNotSaveZeroDollarsForEdible() throws DataException {
+        Item item = new Item(0, "Test Item", Category.EDIBLE, new BigDecimal("0"));
+        Result<Item> result = service.add(item);
+        assertFalse(result.isSuccess());
+    }
+
+    @Test
+    void shouldNotSaveZeroDollarsForMedicinal() throws DataException {
+        Item item = new Item(0, "Test Item", Category.MEDICINAL, new BigDecimal("0"));
+        Result<Item> result = service.add(item);
+        assertFalse(result.isSuccess());
+    }
+
+    @Test
+    void shouldNotAnyDollarsForPoisonous() throws DataException {
+        Item item = new Item(0, "Test Item", Category.POISONOUS, new BigDecimal("9.00"));
+        Result<Item> result = service.add(item);
+        assertFalse(result.isSuccess());
+    }
+
+    @Test
+    void shouldNotAnyDollarsForInedible() throws DataException {
+        Item item = new Item(0, "Test Item", Category.INEDIBLE, new BigDecimal("9.00"));
+        Result<Item> result = service.add(item);
+        assertFalse(result.isSuccess());
+    }
+
+    @Test
     void shouldSave() throws DataException {
         Item item = new Item(0, "Test Item", Category.EDIBLE, new BigDecimal("5.00"));
 
