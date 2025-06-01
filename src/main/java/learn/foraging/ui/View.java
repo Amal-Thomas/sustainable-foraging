@@ -39,6 +39,11 @@ public class View {
         return io.readLocalDate("Select a date [MM/dd/yyyy]: ");
     }
 
+    public String getForagerState() {
+        displayHeader(MainMenuOption.VIEW_FORAGERS_BY_STATE.getMessage());
+        return io.readRequiredString("State: ");
+    }
+
     public String getForagerNamePrefix() {
         return io.readRequiredString("Forager last name starts with: ");
     }
@@ -188,6 +193,19 @@ public class View {
                     forage.getItem().getName(),
                     forage.getItem().getCategory(),
                     forage.getValue()
+            );
+        }
+    }
+
+    public void displayForagers(List<Forager> foragers) {
+        if (foragers == null || foragers.isEmpty()) {
+            io.println("No foragers found.");
+            return;
+        }
+        for (Forager forager : foragers) {
+            io.printf("%s %s%n",
+                    forager.getFirstName(),
+                    forager.getLastName()
             );
         }
     }
