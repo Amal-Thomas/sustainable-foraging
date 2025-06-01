@@ -9,10 +9,7 @@ import learn.foraging.models.Forager;
 import learn.foraging.models.Item;
 
 import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
-import java.util.Random;
+import java.util.*;
 import java.util.stream.Collectors;
 
 public class ForageService {
@@ -47,6 +44,16 @@ public class ForageService {
         Result<Forage> result = validate(forage);
         if (!result.isSuccess()) {
             return result;
+        }
+
+        // check for duplicate
+        List<Forage> forages = forageRepository.findByDate(forage.getDate());
+        for (Forage f : forages) {
+            if (Objects.equals(forage.getForager(), f.getForager())
+                    && Objects.equals(forage.getItem(), f.getItem())) {
+                result.addErrorMessage("can't forage the same item on the same day");
+                return result;
+            }
         }
 
         result.setPayload(forageRepository.add(forage));
