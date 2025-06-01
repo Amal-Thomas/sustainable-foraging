@@ -1,17 +1,18 @@
 package learn.foraging.data;
 
+import learn.foraging.models.Category;
+import learn.foraging.models.Forage;
 import learn.foraging.models.Forager;
+import learn.foraging.models.Item;
 
-import java.io.BufferedReader;
-import java.io.FileReader;
-import java.io.IOError;
-import java.io.IOException;
+import java.io.*;
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
 public class ForagerFileRepository implements ForagerRepository {
-
+    private static final String HEADER = "id,first_name,last_name,state";
     private final String filePath;
 
     public ForagerFileRepository(String filePath) {
@@ -39,6 +40,18 @@ public class ForagerFileRepository implements ForagerRepository {
     }
 
     @Override
+    public Forager add(Forager forager) throws DataException{
+        if (forager == null) {
+            return null;
+        }
+        List<Forager> all = findAll();
+        forager.setId(java.util.UUID.randomUUID().toString());
+        all.add(forager);
+        writeAll(all);
+        return forager;
+    }
+
+    @Override
     public Forager findById(String id) {
         return findAll().stream()
                 .filter(i -> i.getId().equalsIgnoreCase(id))
@@ -60,5 +73,31 @@ public class ForagerFileRepository implements ForagerRepository {
         result.setLastName(fields[2]);
         result.setState(fields[3]);
         return result;
+    }
+
+    private String serialize(Forager forager) {
+        return String.format("%s,%s,%s,%s",
+                forager.getId(),
+                forager.getFirstName(),
+                forager.getLastName(),
+                forager.getState());
+    }
+
+    protected void writeAll(List<Forager> foragers) throws DataException {
+        try (PrintWriter writer = new PrintWriter(filePath)) {
+
+            writer.println(HEADER);
+
+            if (foragers == null) {
+                return;
+            }
+
+            for (Forager forager: foragers) {
+                writer.println(serialize(forager));
+            }
+
+        } catch (FileNotFoundException ex) {
+            throw new DataException(ex);
+        }
     }
 }
