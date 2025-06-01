@@ -38,11 +38,25 @@ public class ItemService {
             result.addErrorMessage(String.format("Item '%s' is a duplicate.", item.getName()));
         }
 
+        if (item.getCategory() == null) {
+            result.addErrorMessage("Item category is required.");
+        }
+
         if (item.getDollarPerKilogram() == null) {
             result.addErrorMessage("$/Kg is required.");
-        } else if (item.getDollarPerKilogram().compareTo(BigDecimal.ZERO) < 0
-                || item.getDollarPerKilogram().compareTo(new BigDecimal("7500.00")) > 0) {
-            result.addErrorMessage("%/Kg must be between 0.00 and 7500.00.");
+        }
+
+        if (item.getCategory() != null && item.getDollarPerKilogram() != null) { //Price/Kg depends on the category
+            if (item.getCategory() == Category.POISONOUS || item.getCategory() == Category.INEDIBLE) {
+                if (item.getDollarPerKilogram().compareTo(BigDecimal.ZERO) != 0) {
+                    result.addErrorMessage("$/Kg must be 0.00 for poisonous/inedible items.");
+                }
+            } else if (item.getCategory() == Category.MEDICINAL || item.getCategory() == Category.EDIBLE) {
+                if (item.getDollarPerKilogram().compareTo(new BigDecimal("0.01")) < 0
+                        || item.getDollarPerKilogram().compareTo(new BigDecimal("7500.00")) > 0) {
+                    result.addErrorMessage("$/Kg must be between 0.01 and 7500.00 for edible/medicinal items.");
+                }
+            }
         }
 
         if (!result.isSuccess()) {
