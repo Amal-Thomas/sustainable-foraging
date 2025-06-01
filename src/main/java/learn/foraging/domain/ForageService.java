@@ -4,6 +4,7 @@ import learn.foraging.data.DataException;
 import learn.foraging.data.ForageRepository;
 import learn.foraging.data.ForagerRepository;
 import learn.foraging.data.ItemRepository;
+import learn.foraging.models.Category;
 import learn.foraging.models.Forage;
 import learn.foraging.models.Forager;
 import learn.foraging.models.Item;
@@ -28,6 +29,24 @@ public class ForageService {
     public Map<Item, Double> reportKgPerItem(LocalDate date) throws DataException {
         return findByDate(date).stream()
                 .collect(Collectors.groupingBy(Forage::getItem, Collectors.summingDouble(Forage::getKilograms)));
+    }
+
+    public HashMap<Category, BigDecimal> reportCategoryValue(LocalDate date) throws DataException {
+        HashMap<Category, BigDecimal> map = new HashMap<>();
+
+        for (Forage forage: findByDate(date)) {
+            BigDecimal forageItemPrice = forage.getItem().getDollarPerKilogram()
+                    .multiply(new BigDecimal(forage.getKilograms()));
+            Category key = forage.getItem().getCategory();
+            //Initialize value for key if the key is not present in map
+            if (map.get(key) == null) {
+                map.put(key, new BigDecimal(0));
+            }
+            BigDecimal value = map.get(key);
+            BigDecimal updatedValue = value.add(forageItemPrice);
+            map.put(key, updatedValue);
+        }
+        return map;
     }
 
     public List<Forage> findByDate(LocalDate date) {

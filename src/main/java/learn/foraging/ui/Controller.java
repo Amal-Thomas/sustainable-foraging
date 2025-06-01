@@ -67,8 +67,7 @@ public class Controller {
                     reportKgPerItem();
                     break;
                 case REPORT_CATEGORY_VALUE:
-                    view.displayStatus(false, "NOT IMPLEMENTED");
-                    view.enterToContinue();
+                    reportCategoryValue();
                     break;
                 case GENERATE:
                     generate();
@@ -147,6 +146,13 @@ public class Controller {
         LocalDate date = view.getReportDate();
         Map<Item, Double> map = forageService.reportKgPerItem(date);
         view.displayReportKgPerItem(map);
+        view.enterToContinue();
+    }
+
+    private void reportCategoryValue() throws DataException {
+        LocalDate date = view.getReportDate();
+        HashMap<Category, BigDecimal> map = forageService.reportCategoryValue(date);
+        view.displayReportCategoryValue(map);
         view.enterToContinue();
     }
 

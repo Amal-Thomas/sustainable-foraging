@@ -6,7 +6,9 @@ import learn.foraging.models.Forager;
 import learn.foraging.models.Item;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.LocalDate;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -48,6 +50,12 @@ public class View {
     public void displayReportKgPerItem(Map<Item, Double> map) {
         for (Map.Entry<Item, Double> entry: map.entrySet()) {
             System.out.printf("%s: %.2f kg\n", entry.getKey().getName(), entry.getValue());
+        }
+    }
+
+    public void displayReportCategoryValue(HashMap<Category, BigDecimal> map) {
+        for (Map.Entry<Category, BigDecimal> entry: map.entrySet()) {
+            System.out.println(entry.getKey()+": $"+entry.getValue().setScale(2, RoundingMode.HALF_UP));
         }
     }
 
