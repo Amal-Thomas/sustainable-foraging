@@ -8,6 +8,7 @@ import learn.foraging.models.Forage;
 import learn.foraging.models.Forager;
 import learn.foraging.models.Item;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.*;
 import java.util.stream.Collectors;
@@ -22,6 +23,11 @@ public class ForageService {
         this.forageRepository = forageRepository;
         this.foragerRepository = foragerRepository;
         this.itemRepository = itemRepository;
+    }
+
+    public Map<Item, Double> reportKgPerItem(LocalDate date) throws DataException {
+        return findByDate(date).stream()
+                .collect(Collectors.groupingBy(Forage::getItem, Collectors.summingDouble(Forage::getKilograms)));
     }
 
     public List<Forage> findByDate(LocalDate date) {

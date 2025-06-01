@@ -10,8 +10,11 @@ import learn.foraging.models.Forage;
 import learn.foraging.models.Forager;
 import learn.foraging.models.Item;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 public class Controller {
 
@@ -61,8 +64,7 @@ public class Controller {
                     addItem();
                     break;
                 case REPORT_KG_PER_ITEM:
-                    view.displayStatus(false, "NOT IMPLEMENTED");
-                    view.enterToContinue();
+                    reportKgPerItem();
                     break;
                 case REPORT_CATEGORY_VALUE:
                     view.displayStatus(false, "NOT IMPLEMENTED");
@@ -139,6 +141,13 @@ public class Controller {
             String successMessage = String.format("Forager %s created.", result.getPayload().getId());
             view.displayStatus(true, successMessage);
         }
+    }
+
+    private void reportKgPerItem() throws DataException {
+        LocalDate date = view.getReportDate();
+        Map<Item, Double> map = forageService.reportKgPerItem(date);
+        view.displayReportKgPerItem(map);
+        view.enterToContinue();
     }
 
     private void generate() throws DataException {

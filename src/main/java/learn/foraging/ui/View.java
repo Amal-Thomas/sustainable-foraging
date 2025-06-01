@@ -8,6 +8,7 @@ import learn.foraging.models.Item;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 public class View {
@@ -37,6 +38,17 @@ public class View {
     public LocalDate getForageDate() {
         displayHeader(MainMenuOption.VIEW_FORAGES_BY_DATE.getMessage());
         return io.readLocalDate("Select a date [MM/dd/yyyy]: ");
+    }
+
+    public LocalDate getReportDate() {
+        displayHeader(MainMenuOption.REPORT_KG_PER_ITEM.getMessage());
+        return io.readLocalDate("Select a date [MM/dd/yyyy]: ");
+    }
+
+    public void displayReportKgPerItem(Map<Item, Double> map) {
+        for (Map.Entry<Item, Double> entry: map.entrySet()) {
+            System.out.printf("%s: %.2f kg\n", entry.getKey().getName(), entry.getValue());
+        }
     }
 
     public String getForagerState() {
