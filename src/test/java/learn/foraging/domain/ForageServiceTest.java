@@ -12,6 +12,7 @@ import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -73,22 +74,38 @@ class ForageServiceTest {
         assertFalse(result.isSuccess());
     }
 
-@Test
+    @Test
     void shouldNotAddDuplicate() throws DataException {
-    Item item = new Item(16, "Ganoderma applanatum", Category.MEDICINAL, new BigDecimal("0.95"));
-    Forage forage = new Forage();
-    Forager forager = new Forager();
-    forager.setFirstName("Clayson");
-    forager.setLastName("Cusworth");
-    forager.setState("WA");
-    forager.setId("39fc3738-b9fe-43a8-8886-c23f187c491b");
-    forage.setDate(LocalDate.of(2020, 6, 26));
-    forage.setForager(forager);
-    forage.setItem(item);
-    forage.setKilograms(1.6);
-    Result<Forage> result = service.add(forage);
-    assertFalse(result.isSuccess());
-}
+        Forage forage = new Forage();
+        forage.setDate(LocalDate.of(2020, 6, 26));
+        forage.setForager(ForagerRepositoryDouble.FORAGER);
+        forage.setItem(ItemRepositoryDouble.ITEM);
+        forage.setKilograms(1.6);
+        Result<Forage> result = service.add(forage);
+        assertFalse(result.isSuccess());
+    }
 
+    @Test
+    void shouldGetReportKgPerItem() throws DataException {
+        Map<Item, Double> actual = service.reportKgPerItem(LocalDate.of(2020, 6, 26));
+        Map<Item, Double> expected = Map.of(ItemRepositoryDouble.ITEM, ForageRepositoryDouble.FORAGE.getKilograms());
+        assertEquals(expected, actual);
+    }
 
+    @Test
+    void shouldGetReportCategoryValue() throws DataException {
+        HashMap<Category, BigDecimal> actual = service.reportCategoryValue(LocalDate.of(2020, 6, 26));
+        HashMap<Category, BigDecimal> expected = new HashMap<>();
+        expected.put(ItemRepositoryDouble.ITEM.getCategory(),
+                ItemRepositoryDouble.ITEM.getDollarPerKilogram().multiply(
+                        new BigDecimal(ForageRepositoryDouble.FORAGE.getKilograms())));
+        assertEquals(expected, actual);
+    }
+
+    @Test
+    void shouldFindByDate() throws DataException {
+        List<Forage> actual = service.findByDate(LocalDate.of(2020, 6, 26));
+        List<Forage> expected = List.of(ForageRepositoryDouble.FORAGE);
+        assertEquals(expected, actual);
+    }
 }
