@@ -49,8 +49,7 @@ class ForagerFileRepositoryTest {
 
     @Test
     void shouldFindAll() {
-        ForagerFileRepository repo = new ForagerFileRepository("./data/foragers.csv");
-        List<Forager> all = repo.findAll();
-        assertEquals(1001, all.size());
+        List<Forager> all = repository.findAll();
+        assertEquals(LAST_INDEX+1, all.size());
     }
 }

@@ -74,8 +74,8 @@ public class ForageService {
         // check for duplicate
         List<Forage> forages = forageRepository.findByDate(forage.getDate());
         for (Forage f : forages) {
-            if (Objects.equals(forage.getForager(), f.getForager())
-                    && Objects.equals(forage.getItem(), f.getItem())) {
+            if (Objects.equals(forage.getForager().getId(), f.getForager().getId())
+                    && Objects.equals(forage.getItem().getId(), f.getItem().getId())) {
                 result.addErrorMessage("can't forage the same item on the same day");
                 return result;
             }
